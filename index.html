@@ -3,34 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#d7c39b">
-<title>Para Alanis ♡</title>
+<meta name="theme-color" content="#f8dce8">
+<title>Te amo mucho, mi vida ♡</title>
 <style>
-:root{--ink:#49351f;--paper:#f3e7c8;--gold:#c49a55;--rose:#a95e68}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at center,#f3e7c8,#d7c39b 72%,#b99b6a);color:var(--ink);font-family:Georgia,serif;display:grid;place-items:center;padding:18px}
-main{width:min(100%,520px);text-align:center}.eyebrow{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#8b704b}
-h1{font-size:clamp(32px,8vw,48px);margin:8px 0;color:#4b321e}.subtitle{font-style:italic;color:#796347}
-.book{margin:22px auto 14px;background:linear-gradient(135deg,#f8edcf,#e7d3a8);border:5px double #98764a;box-shadow:0 15px 40px #4b321e35;padding:clamp(22px,6vw,38px);min-height:310px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
-.book:before{content:"❦";position:absolute;top:12px;left:0;right:0;color:#b18b55;font-size:20px}
-.chapter{font-size:11px;letter-spacing:2px;color:#96774d;margin:16px 0 8px}.book h2{font-size:clamp(23px,5vw,30px);margin:5px 0 14px}.story{font-size:17px;line-height:1.7;max-width:390px;margin:0 auto}
-.heart{font-size:38px;margin:18px 0 2px;animation:pulse 1.8s infinite}@keyframes pulse{50%{transform:scale(1.15)}}
+:root{--pink:#f7c6d9;--deep:#8f4265;--gold:#e8c46c;--ink:#59364a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Georgia,serif;color:var(--ink);background:radial-gradient(circle at 15% 15%,#fff7fb 0 4%,transparent 22%),radial-gradient(circle at 85% 25%,#ffe9a9 0 2%,transparent 20%),linear-gradient(145deg,#fce8f0,#f4c5d8 55%,#e9b7ce);overflow-x:hidden}
+main{width:min(100% - 28px,720px);margin:0 auto;padding:42px 0 55px;text-align:center}
+.hero{position:relative;padding:clamp(30px,8vw,65px) 22px 38px;border:1px solid #fff9;border-radius:30px;background:#fff9;box-shadow:0 18px 55px #8f426522;backdrop-filter:blur(8px);overflow:hidden}
+.spark{color:#d6a83c;letter-spacing:12px;font-size:18px}
+h1{font-size:clamp(37px,9vw,65px);line-height:1.08;margin:16px 0;color:#9b4e70}
+.lead{font-size:clamp(17px,4vw,21px);line-height:1.7;max-width:560px;margin:0 auto}
+.note{margin:20px auto 0;max-width:520px;line-height:1.8;color:#79536a}
+.heart{font-size:44px;color:#d96b91;margin:15px 0;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{transform:scale(1.13)}}
+button{font: bold 16px Georgia,serif;border:0;border-radius:999px;padding:15px 24px;background:linear-gradient(135deg,#b85d83,#d982a4);color:white;box-shadow:0 8px 18px #9b4e7040;cursor:pointer;margin-top:24px}
+button:hover{transform:translateY(-2px)}button:focus-visible{outline:3px solid #d6a83c;outline-offset:4px}
+#storyPanel{display:none;margin:24px auto 0;padding:24px 18px;border:2px solid #e6c77d;border-radius:24px;background:linear-gradient(145deg,#fffaf0,#f9e7ed);box-shadow:0 14px 40px #8f426522;text-align:center}
+#storyPanel.open{display:block;animation:appear .4s ease}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panelTitle{color:#9b4e70;font-size:clamp(27px,6vw,38px);margin:4px 0 8px}
+.book{margin:22px auto 14px;background:linear-gradient(135deg,#fff8e7,#f3dfb9);border:5px double #c5a45d;box-shadow:0 12px 30px #72552b20;padding:clamp(22px,6vw,38px);min-height:280px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;border-radius:8px}
+.book:before{content:"❦";position:absolute;top:10px;left:0;right:0;color:#b18b55;font-size:20px}
+.chapter{font-size:11px;letter-spacing:2px;color:#96774d;margin:16px 0 8px}
+.book h3{font-size:clamp(23px,5vw,30px);margin:5px 0 14px;color:#76513d}
+.story{font-size:17px;line-height:1.8;max-width:500px;margin:0 auto}
 .controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
-button{font: bold 14px Georgia,serif;color:#4d3823;background:#f4e5c2;border:1px solid #896a40;border-radius:3px;padding:12px 17px;box-shadow:2px 3px 0 #b49a6d;cursor:pointer}
-button.primary{background:#d9bd82}button:disabled{opacity:.4;cursor:not-allowed}
-.progress{height:4px;background:#dfcfaa;margin:15px 0}.progress span{display:block;height:100%;background:#85643c;width:0;transition:width .3s}
-footer{font-size:12px;color:#8a704d;font-style:italic;margin-top:15px}
-.fade{animation:fade .35s ease}@keyframes fade{from{opacity:.2;transform:translateY(7px)}to{opacity:1;transform:none}}
+.controls button{font-size:14px;padding:12px 18px;margin:0;background:#b77b8f}
+.controls button.primary{background:#c79c4c;color:#402f24}
+.controls button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.progress{height:5px;background:#ead9b9;margin:17px 0;border-radius:8px;overflow:hidden}
+.progress span{display:block;height:100%;background:#b77b8f;width:20%;transition:width .3s}
+footer{font-size:13px;color:#98677d;margin-top:22px;font-style:italic}
+.close{background:transparent;color:#92506b;box-shadow:none;border:1px solid #d8a7ba;margin-top:12px}
+.float{position:fixed;pointer-events:none;color:#fff8;animation:drift 9s linear infinite;font-size:22px}
+@keyframes drift{from{transform:translateY(105vh) rotate(0)}to{transform:translateY(-10vh) rotate(25deg)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="float" style="left:8%;animation-delay:-2s">♡</div><div class="float" style="left:87%;animation-delay:-6s">✧</div><div class="float" style="left:48%;animation-delay:-4s">♡</div>
 <main>
-<div class="eyebrow">Un cuento de papel y tinta</div>
-<h1>Para Alanis ♡</h1>
-<p class="subtitle">Un pequeño cuento escrito con cariño.</p>
+<section class="hero">
+<div class="spark">✧ ♡ ✧</div>
+<h1>Te amo mucho, mi vida</h1>
+<div class="heart">♡</div>
+<p class="lead">Quiero una vida junto a ti, llena de momentos bonitos, risas, abrazos y sueños que podamos construir poco a poco.</p>
+<p class="note">No puedo prometer que todos los días serán perfectos, pero sí deseo que nunca nos falten el respeto, la sinceridad, la paciencia y las ganas de cuidarnos. Me ilusiona imaginar todo lo bonito que todavía podemos vivir y cada recuerdo que nos falta crear.</p>
+<p class="note">Eres alguien muy especial para mí, Alanis. Gracias por formar parte de mis días. ♡</p>
+<button id="openStory" type="button" aria-expanded="false" aria-controls="storyPanel">🎁 Abrir cuento para Alanis</button>
+</section>
+<section id="storyPanel" aria-hidden="true">
+<div class="spark">✧ UN REGALITO PARA TI ✧</div>
+<h2 class="panelTitle">Cuento para Alanis ♡</h2>
+<p class="note">Una pequeña historia sobre encuentros, momentos y cariño.</p>
 <section class="book" aria-live="polite">
 <div class="chapter" id="chapter">CAPÍTULO 1 · 5</div>
-<h2 id="heading">Una bonita casualidad</h2>
+<h3 id="heading">Una bonita casualidad</h3>
 <p class="story" id="story">A veces, los días más normales guardan encuentros que terminan siendo especiales. Sin buscarlos demasiado, dos caminos pueden cruzarse y comenzar una historia propia.</p>
 <div class="heart">♡</div>
 </section>
@@ -39,19 +68,24 @@ footer{font-size:12px;color:#8a704d;font-style:italic;margin-top:15px}
 <button id="next" class="primary" type="button">Siguiente →</button>
 </div>
 <div class="progress"><span id="bar"></span></div>
-<footer>Hecho con cariño para Alanis ♡</footer>
+<button class="close" id="closeStory" type="button">Cerrar cuento</button>
+</section>
+<footer>Hecho con cariño, para Alanis ♡</footer>
 </main>
 <script>
 const pages=[
 ["Una bonita casualidad","A veces, los días más normales guardan encuentros que terminan siendo especiales. Sin buscarlos demasiado, dos caminos pueden cruzarse y comenzar una historia propia."],
-["Una conversación inesperada","Lo que empezó con unas palabras sencillas poco a poco se convirtió en conversaciones que daban ganas de repetir. Cada mensaje tenía algo nuevo que contar."],
-["Pequeños momentos","No siempre hacen falta grandes planes. A veces, una risa, una mirada o un rato compartido pueden convertirse en recuerdos que se quedan."],
-["Una persona especial","Con el tiempo, aquella persona dejó de ser alguien más. Su forma de ser, sus ocurrencias y esos pequeños detalles hicieron que ocupara un lugar especial."],
-["Lo que viene después","Nadie sabe exactamente qué páginas traerá el futuro. Lo bonito es poder escribirlas con sinceridad, respeto, paciencia y mucho cariño."]
+["Una conversación inesperada","Lo que empezó con unas palabras sencillas poco a poco se convirtió en conversaciones que daban ganas de repetir. Cada mensaje tenía algo nuevo que contar y cada charla dejaba una sonrisa."],
+["Pequeños momentos","No siempre hacen falta grandes planes. A veces, una risa, una mirada o un rato compartido pueden convertirse en recuerdos que se quedan guardados en el corazón."],
+["Una persona especial","Con el tiempo, aquella persona dejó de ser alguien más. Su forma de ser, sus ocurrencias y esos pequeños detalles hicieron que ocupara un lugar especial. Y así, sin darse cuenta, se volvió parte de muchos pensamientos bonitos."],
+["Lo que viene después","Nadie sabe exactamente qué páginas traerá el futuro. Lo bonito es poder escribirlas con sinceridad, respeto, paciencia y mucho cariño. Ojalá nos queden muchas páginas por compartir, Alanis. ♡"]
 ];
 let index=0;
+const panel=document.getElementById("storyPanel"),openButton=document.getElementById("openStory"),closeButton=document.getElementById("closeStory");
 const chapter=document.getElementById("chapter"),heading=document.getElementById("heading"),story=document.getElementById("story"),bar=document.getElementById("bar"),prev=document.getElementById("prev"),next=document.getElementById("next");
-function render(){const [title,text]=pages[index];chapter.textContent="CAPÍTULO "+(index+1)+" · "+pages.length;heading.textContent=title;story.textContent=text;bar.style.width=((index+1)/pages.length*100)+"%";prev.disabled=index===0;next.textContent=index===pages.length-1?"Volver al inicio ↻":"Siguiente →";document.querySelector(".book").classList.remove("fade");void document.querySelector(".book").offsetWidth;document.querySelector(".book").classList.add("fade")}
+function render(){const [title,words]=pages[index];chapter.textContent="CAPÍTULO "+(index+1)+" · "+pages.length;heading.textContent=title;story.textContent=words;bar.style.width=((index+1)/pages.length*100)+"%";prev.disabled=index===0;next.textContent=index===pages.length-1?"Volver al inicio ↻":"Siguiente →"}
+openButton.addEventListener("click",()=>{panel.classList.add("open");panel.setAttribute("aria-hidden","false");openButton.setAttribute("aria-expanded","true");panel.scrollIntoView({behavior:"smooth",block:"start"})});
+closeButton.addEventListener("click",()=>{panel.classList.remove("open");panel.setAttribute("aria-hidden","true");openButton.setAttribute("aria-expanded","false");openButton.scrollIntoView({behavior:"smooth",block:"center"})});
 prev.addEventListener("click",()=>{if(index>0){index--;render()}});
 next.addEventListener("click",()=>{index=index===pages.length-1?0:index+1;render()});
 render();
