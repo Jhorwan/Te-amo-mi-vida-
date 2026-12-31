@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d7c39b">
+<title>Para Alanis ♡</title>
+<style>
+:root{--ink:#49351f;--paper:#f3e7c8;--gold:#c49a55;--rose:#a95e68}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at center,#f3e7c8,#d7c39b 72%,#b99b6a);color:var(--ink);font-family:Georgia,serif;display:grid;place-items:center;padding:18px}
+main{width:min(100%,520px);text-align:center}.eyebrow{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#8b704b}
+h1{font-size:clamp(32px,8vw,48px);margin:8px 0;color:#4b321e}.subtitle{font-style:italic;color:#796347}
+.book{margin:22px auto 14px;background:linear-gradient(135deg,#f8edcf,#e7d3a8);border:5px double #98764a;box-shadow:0 15px 40px #4b321e35;padding:clamp(22px,6vw,38px);min-height:310px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.book:before{content:"❦";position:absolute;top:12px;left:0;right:0;color:#b18b55;font-size:20px}
+.chapter{font-size:11px;letter-spacing:2px;color:#96774d;margin:16px 0 8px}.book h2{font-size:clamp(23px,5vw,30px);margin:5px 0 14px}.story{font-size:17px;line-height:1.7;max-width:390px;margin:0 auto}
+.heart{font-size:38px;margin:18px 0 2px;animation:pulse 1.8s infinite}@keyframes pulse{50%{transform:scale(1.15)}}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+button{font: bold 14px Georgia,serif;color:#4d3823;background:#f4e5c2;border:1px solid #896a40;border-radius:3px;padding:12px 17px;box-shadow:2px 3px 0 #b49a6d;cursor:pointer}
+button.primary{background:#d9bd82}button:disabled{opacity:.4;cursor:not-allowed}
+.progress{height:4px;background:#dfcfaa;margin:15px 0}.progress span{display:block;height:100%;background:#85643c;width:0;transition:width .3s}
+footer{font-size:12px;color:#8a704d;font-style:italic;margin-top:15px}
+.fade{animation:fade .35s ease}@keyframes fade{from{opacity:.2;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">Un cuento de papel y tinta</div>
+<h1>Para Alanis ♡</h1>
+<p class="subtitle">Un pequeño cuento escrito con cariño.</p>
+<section class="book" aria-live="polite">
+<div class="chapter" id="chapter">CAPÍTULO 1 · 5</div>
+<h2 id="heading">Una bonita casualidad</h2>
+<p class="story" id="story">A veces, los días más normales guardan encuentros que terminan siendo especiales. Sin buscarlos demasiado, dos caminos pueden cruzarse y comenzar una historia propia.</p>
+<div class="heart">♡</div>
+</section>
+<div class="controls">
+<button id="prev" type="button">← Atrás</button>
+<button id="next" class="primary" type="button">Siguiente →</button>
+</div>
+<div class="progress"><span id="bar"></span></div>
+<footer>Hecho con cariño para Alanis ♡</footer>
+</main>
+<script>
+const pages=[
+["Una bonita casualidad","A veces, los días más normales guardan encuentros que terminan siendo especiales. Sin buscarlos demasiado, dos caminos pueden cruzarse y comenzar una historia propia."],
+["Una conversación inesperada","Lo que empezó con unas palabras sencillas poco a poco se convirtió en conversaciones que daban ganas de repetir. Cada mensaje tenía algo nuevo que contar."],
+["Pequeños momentos","No siempre hacen falta grandes planes. A veces, una risa, una mirada o un rato compartido pueden convertirse en recuerdos que se quedan."],
+["Una persona especial","Con el tiempo, aquella persona dejó de ser alguien más. Su forma de ser, sus ocurrencias y esos pequeños detalles hicieron que ocupara un lugar especial."],
+["Lo que viene después","Nadie sabe exactamente qué páginas traerá el futuro. Lo bonito es poder escribirlas con sinceridad, respeto, paciencia y mucho cariño."]
+];
+let index=0;
+const chapter=document.getElementById("chapter"),heading=document.getElementById("heading"),story=document.getElementById("story"),bar=document.getElementById("bar"),prev=document.getElementById("prev"),next=document.getElementById("next");
+function render(){const [title,text]=pages[index];chapter.textContent="CAPÍTULO "+(index+1)+" · "+pages.length;heading.textContent=title;story.textContent=text;bar.style.width=((index+1)/pages.length*100)+"%";prev.disabled=index===0;next.textContent=index===pages.length-1?"Volver al inicio ↻":"Siguiente →";document.querySelector(".book").classList.remove("fade");void document.querySelector(".book").offsetWidth;document.querySelector(".book").classList.add("fade")}
+prev.addEventListener("click",()=>{if(index>0){index--;render()}});
+next.addEventListener("click",()=>{index=index===pages.length-1?0:index+1;render()});
+render();
+</script>
+</body>
+</html>
