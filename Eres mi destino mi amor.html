@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>te amoooo</title>
+
+
+  </head>
+
+  <body>
+  <style>
+    html, body {
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background-color: #010103;
+        font-family: 'Inter', -apple-system, sans-serif;
+        color: #fff;
+        height: 100%;
+        width: 100%;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+    canvas { display: block; touch-action: none; }
+    #vignette {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle, transparent 50%, black 150%);
+        pointer-events: none;
+        z-index: 5;
+    }
+    #cuteToast {
+        position: fixed;
+        left: 50%;
+        bottom: 8%;
+        transform: translateX(-50%) translateY(12px);
+        z-index: 20;
+        background: rgba(20, 0, 10, 0.6);
+        border: 1px solid rgba(255, 150, 190, 0.55);
+        color: #ffffff;
+        padding: 12px 24px;
+        border-radius: 30px;
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-weight: 600;
+        font-size: clamp(14px, 4vw, 19px);
+        text-align: center;
+        max-width: 82%;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s ease, transform 0.4s ease;
+        box-shadow: 0 0 20px rgba(255, 60, 120, 0.4);
+    }
+    #cuteToast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+    #topHint {
+        position: fixed;
+        top: max(18px, env(safe-area-inset-top));
+        left: 0;
+        right: 0;
+        z-index: 15;
+        text-align: center;
+        pointer-events: none;
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-weight: 600;
+        font-size: clamp(16px, 5vw, 24px);
+        color: #ffffff;
+        text-shadow:
+            0 0 10px rgba(255, 60, 90, 0.9),
+            0 0 22px rgba(255, 20, 60, 0.55);
+        letter-spacing: 0.5px;
+        padding: 0 16px;
+        animation: hintPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes hintPulse {
+        0%, 100% { opacity: 0.75; }
+        50% { opacity: 1; }
+    }
+</style>
+
+<script async src="https://unpkg.com/es-module-shims@1.8.0/dist/es-module-shims.js"></script>
+<script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+            "gsap": "https://unpkg.com/gsap@3.12.5/index.js"
+        }
+    }
+</script>
+
+<div id="vignette"></div>
+<div id="topHint">💗 Toca el corazón, amor… así late cada segundo por ti. </div>
+<div id="cuteToast"></div>
+
+<script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import gsap from 'gsap';
+
+    const isMobile = window.innerWidth < 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(60, 30, 60);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.6;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.03;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.4;
+    controls.enablePan = false;
+    controls.enableZoom = true;
+    controls.zoomSpeed = 1.4;
+    controls.minDistance = 6;
+    controls.maxDistance = 220;
+    controls.touches = {
+        ONE: THREE.TOUCH.ROTATE,
+        TWO: THREE.TOUCH.DOLLY_PAN
+    };
+
+    const noiseChunk = `
+        vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+        vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+        vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
+        vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+        float snoise(vec3 v) {
+            const vec2  C = vec2(1.0/6.0, 1.0/3.0) ;
+            const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);
+            vec3 i  = floor(v + dot(v, C.yyy) );
+            vec3 x0 = v - i + dot(i, C.xxx) ;
+            vec3 g = step(x0.yzx, x0.xyz);
+            vec3 l = 1.0 - g;
+            vec3 i1 = min( g.xyz, l.zxy );
+            vec3 i2 = max( g.xyz, l.zxy );
+            vec3 x1 = x0 - i1 + C.xxx;
+            vec3 x2 = x0 - i2 + C.yyy;
+            vec3 x3 = x0 - D.yyy;
+            i = mod289(i);
+            vec4 p = permute( permute( permute( i.z + vec4(0.0, i1.z, i2.z, 1.0 )) + i.y + vec4(0.0, i1.y, i2.y, 1.0 )) + i.x + vec4(0.0, i1.x, i2.x, 1.0 ));
+            float n_ = 0.142857142857;
+            vec3  ns = n_ * D.wyz - D.xzx;
+            vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+            vec4 x_ = floor(j * ns.z);
+            vec4 y_ = floor(j - 7.0 * x_ );
+            vec4 x = x_ *ns.x + ns.yyyy;
+            vec4 y = y_ *ns.x + ns.yyyy;
+            vec4 h = 1.0 - abs(x) - abs(y);
+            vec4 b0 = vec4( x.xy, y.xy );
+            vec4 b1 = vec4( x.zw, y.zw );
+            vec4 s0 = floor(b0)*2.0 + 1.0;
+            vec4 s1 = floor(b1)*2.0 + 1.0;
+            vec4 sh = -step(h, vec4(0.0));
+            vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy ;
+            vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww ;
+            vec3 p0 = vec3(a0.xy,h.x);
+            vec3 p1 = vec3(a0.zw,h.y);
+            vec3 p2 = vec3(a1.xy,h.z);
+            vec3 p3 = vec3(a1.zw,h.w);
+            vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+            p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+            vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+            m = m * m;
+            return 42.0 * dot( m*m, vec4( dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3) ) );
+        }
+    `;
+
+    const coreGroup = new THREE.Group();
+    scene.add(coreGroup);
+
+    const bhMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    const bhGeo = new THREE.SphereGeometry(4, 64, 64);
+    coreGroup.add(new THREE.Mesh(bhGeo, bhMat));
+
+    const auraMat = new THREE.ShaderMaterial({
+        uniforms: { uTime: { value: 0 }, uIntensity: { value: 1.0 } },
+        vertexShader: `
+            varying vec3 vNormal;
+            varying vec3 vView;
+            void main() {
+                vNormal = normalize(normalMatrix * normal);
+                vView = normalize(-(modelViewMatrix * vec4(position, 1.0)).xyz);
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+        `,
+        fragmentShader: `
+            uniform float uIntensity;
+            varying vec3 vNormal;
+            varying vec3 vView;
+            void main() {
+                float rim = pow(1.0 - max(dot(vNormal, vView), 0.0), 4.0);
+                gl_FragColor = vec4(vec3(1.0, 0.08, 0.05) * rim * uIntensity * 5.0, 1.0);
+            }
+        `,
+        side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending
+    });
+    coreGroup.add(new THREE.Mesh(new THREE.SphereGeometry(4.25, 64, 64), auraMat));
+
+    const instanceCount = isMobile ? 2500 : 5000;
+    const streakGeo = new THREE.CylinderGeometry(0.01, 0.12, 2.2, 3);
+    streakGeo.rotateX(Math.PI / 2);
+
+    const diskMaterial = new THREE.ShaderMaterial({
+        uniforms: {
+            uTime: { value: 0 },
+            uMorph: { value: 0.1 },
+            uCompression: { value: 1.0 },
+            uIntensity: { value: 1.0 },
+            uOrbitScale: { value: 1.0 }
+        },
+        vertexShader: `
+            ${noiseChunk}
+            uniform float uTime;
+            uniform float uMorph;
+            uniform float uCompression;
+            uniform float uIntensity;
+            uniform float uOrbitScale;
+            varying vec3 vColor;
+            varying float vOpacity;
+            void main() {
+                vec4 instPos = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+                float rOriginal = length(instPos.xz);
+                float r = rOriginal * uCompression;
+                float initialAngle = atan(instPos.z, instPos.x);
+                float orbitalVelocity = (1.5 / sqrt(rOriginal)) * uOrbitScale;
+                float currentAngle = initialAngle + (uTime * orbitalVelocity);
+                vec3 morphedWorldPos = vec3(cos(currentAngle) * r, instPos.y, sin(currentAngle) * r);
+                float noise = snoise(vec3(morphedWorldPos.x * 0.08, morphedWorldPos.z * 0.08, uTime * 0.3));
+                morphedWorldPos.y += noise * uMorph * 4.0;
+                vec3 viewDir = normalize(cameraPosition - morphedWorldPos);
+                vec3 orbitDir = normalize(vec3(-sin(currentAngle), 0.0, cos(currentAngle)));
+                float doppler = dot(orbitDir, viewDir);
+                vec3 hot = vec3(1.0, 0.3, 0.25);
+                vec3 warm = vec3(0.95, 0.05, 0.05);
+                vec3 cool = vec3(0.4, 0.0, 0.05);
+                vec3 color = mix(cool, warm, smoothstep(45.0, 12.0, r));
+                color = mix(color, hot, smoothstep(10.0, 4.0, r));
+                vColor = color * (1.3 + doppler * 0.7) * uIntensity;
+                vOpacity = (smoothstep(3.8, 5.5, r) * (1.0 - smoothstep(38.0, 48.0, r))) * 0.8;
+                float deltaAngle = currentAngle - initialAngle;
+                float c = cos(deltaAngle);
+                float s = sin(deltaAngle);
+                mat3 rotY = mat3(
+                    c, 0, s,
+                    0, 1, 0,
+                   -s, 0, c
+                );
+                vec3 localPos = (instanceMatrix * vec4(position, 0.0)).xyz;
+                vec3 rotatedLocalPos = rotY * localPos;
+                gl_Position = projectionMatrix * viewMatrix * vec4(morphedWorldPos + rotatedLocalPos, 1.0);
+            }
+        `,
+        fragmentShader: `
+            varying vec3 vColor;
+            varying float vOpacity;
+            void main() {
+                gl_FragColor = vec4(vColor, vOpacity);
+            }
+        `,
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+
+    const instancedDisk = new THREE.InstancedMesh(streakGeo, diskMaterial, instanceCount);
+    const dummy = new THREE.Object3D();
+
+    for (let i = 0; i < instanceCount; i++) {
+        const r = 5 + Math.pow(Math.random(), 1.3) * 40;
+        const angle = Math.random() * Math.PI * 2;
+        dummy.position.set(Math.cos(angle) * r, (Math.random() - 0.5) * (8 / r), Math.sin(angle) * r);
+        dummy.lookAt(dummy.position.x + Math.sin(angle), dummy.position.y, dummy.position.z - Math.cos(angle));
+        dummy.updateMatrix();
+        instancedDisk.setMatrixAt(i, dummy.matrix);
+    }
+    scene.add(instancedDisk);
+
+   
+    function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+    }
+
+    function generateHeartTexture(size = 512) {
+        const texCanvas = document.createElement("canvas");
+        texCanvas.width = size;
+        texCanvas.height = size;
+        const ctx = texCanvas.getContext("2d");
+
+        ctx.save();
+        ctx.translate(size / 2, size * 0.28);
+        const scale = size / 480;
+        ctx.scale(scale, scale);
+
+        ctx.beginPath();
+        ctx.moveTo(0, 90);
+        ctx.bezierCurveTo(0, 40, -60, -10, -120, -10);
+        ctx.bezierCurveTo(-200, -10, -200, 90, -200, 90);
+        ctx.bezierCurveTo(-200, 160, -120, 220, 0, 300);
+        ctx.bezierCurveTo(120, 220, 200, 160, 200, 90);
+        ctx.bezierCurveTo(200, 90, 200, -10, 120, -10);
+        ctx.bezierCurveTo(60, -10, 0, 40, 0, 90);
+        ctx.closePath();
+
+        ctx.shadowColor = "rgba(255, 0, 30, 1.0)";
+        ctx.shadowBlur = size * 0.14;
+
+        const grad = ctx.createLinearGradient(0, -10, 0, 300);
+        grad.addColorStop(0, "#ff3030");
+        grad.addColorStop(0.45, "#e60000");
+        grad.addColorStop(1, "#8b0000");
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "rgba(255,120,120,0.7)";
+        ctx.stroke();
+        ctx.restore();
+
+        const tex = new THREE.CanvasTexture(texCanvas);
+        tex.needsUpdate = true;
+        return tex;
+    }
+
+    function createTextSprite(text, options = {}) {
+        const fontSize = options.fontSize || 90;
+        const font = `700 ${fontSize}px "Segoe UI", Arial, sans-serif`;
+        const padding = fontSize * 0.5;
+
+        const measureCanvas = document.createElement("canvas");
+        const measureCtx = measureCanvas.getContext("2d");
+        measureCtx.font = font;
+        const textWidth = measureCtx.measureText(text).width;
+
+        const texCanvas = document.createElement("canvas");
+        texCanvas.width = Math.ceil(textWidth + padding * 2);
+        texCanvas.height = Math.ceil(fontSize + padding * 2);
+        const ctx = texCanvas.getContext("2d");
+
+        roundRectPath(
+            ctx,
+            texCanvas.width * 0.02,
+            texCanvas.height * 0.14,
+            texCanvas.width * 0.96,
+            texCanvas.height * 0.72,
+            texCanvas.height * 0.32
+        );
+        ctx.fillStyle = "rgba(10, 0, 6, 0.4)";
+        ctx.fill();
+
+        ctx.font = font;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.lineJoin = "round";
+        ctx.lineWidth = fontSize * 0.1;
+        ctx.strokeStyle = "rgba(35, 0, 12, 0.9)";
+        ctx.strokeText(text, texCanvas.width / 2, texCanvas.height / 2);
+
+        ctx.shadowColor = options.glow || "#ff5c5c";
+        ctx.shadowBlur = fontSize * 0.35;
+        ctx.fillStyle = options.color || "#ffffff";
+        ctx.fillText(text, texCanvas.width / 2, texCanvas.height / 2);
+        ctx.fillText(text, texCanvas.width / 2, texCanvas.height / 2);
+        ctx.shadowBlur = 0;
+        ctx.fillText(text, texCanvas.width / 2, texCanvas.height / 2);
+
+        const tex = new THREE.CanvasTexture(texCanvas);
+        tex.needsUpdate = true;
+
+        const spriteMaterial = new THREE.SpriteMaterial({
+            map: tex,
+            transparent: true,
+            depthTest: false,
+            depthWrite: false
+        });
+
+        const sprite = new THREE.Sprite(spriteMaterial);
+        const aspect = texCanvas.width / texCanvas.height;
+        const baseScale = options.scale || 3;
+        sprite.scale.set(aspect * baseScale, baseScale, 1);
+        sprite.renderOrder = 9998;
+        return sprite;
+    }
+
+    // Corazón rojo central
+    const heartTexture = generateHeartTexture();
+    const heartMaterial = new THREE.SpriteMaterial({
+        map: heartTexture,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false
+    });
+    const heartSprite = new THREE.Sprite(heartMaterial);
+    heartSprite.scale.set(6, 6, 1);
+    heartSprite.position.set(0, 0, 0);
+    heartSprite.renderOrder = 9999;
+    scene.add(heartSprite);
+
+    // Frases cortas repartidas en varios anillos, cubriendo toda la galaxia
+    const phraseGroup = new THREE.Group();
+    const phraseSprites = [];
+
+    const phraseRings = [
+        {
+            radius: isMobile ? 13 : 15,
+            scale: isMobile ? 2.6 : 3.2,
+            phrases: ["Te amo", "Mi amor", "Eres mi todo", "Mi vida", "Contigo siempre", "Mi cielo", "Te quiero", "Para siempre"]
+        },
+        {
+            radius: isMobile ? 22 : 26,
+            scale: isMobile ? 2.2 : 2.8,
+            phrases: ["Mi reina", "Mi sol", "Eres mi luz", "Mi persona", "Siempre juntos", "Mi tesoro", "Eres perfecta", "Te adoro", "Mi princesa", "Eres única"]
+        },
+        {
+            radius: isMobile ? 32 : 38,
+            scale: isMobile ? 1.9 : 2.4,
+            phrases: ["Mi hogar", "Mi calma", "Eres magia", "Mi razón", "Hasta el infinito", "Mi paz", "Eres hermosa", "Mi felicidad", "Contigo aprendí a amar", "Mi mejor decisión", "Gracias por existir", "Eres mi hogar"]
+        }
+    ];
+
+    phraseRings.forEach((ring) => {
+        ring.phrases.forEach((phrase, i) => {
+            const angle = (i / ring.phrases.length) * Math.PI * 2 + ring.radius * 0.01;
+            const sprite = createTextSprite(phrase, {
+                fontSize: 90,
+                scale: ring.scale,
+                glow: "#ff5c5c"
+            });
+            sprite.position.set(
+                Math.cos(angle) * ring.radius,
+                Math.sin(i * 1.7 + ring.radius) * 3,
+                Math.sin(angle) * ring.radius
+            );
+            sprite.userData.baseY = sprite.position.y;
+            sprite.userData.offset = i + ring.radius;
+            phraseGroup.add(sprite);
+            phraseSprites.push(sprite);
+        });
+    });
+    scene.add(phraseGroup);
+
+  
+    const bgAudio = new Audio(
+        "https://github.com/codeninja543/codeninja5433/raw/refs/heads/main/Franco%20De%20Vita%20-%20Te%20Amo%20(Letra).mp3"
+    );
+    bgAudio.preload = "auto";
+    bgAudio.loop = true;
+    const bgAudioNormalVolume = 0.7;
+    const bgAudioDuckedVolume = 0.15;
+    bgAudio.volume = bgAudioNormalVolume;
+    let musicStarted = false;
+
+    function playMusicFrom30() {
+        bgAudio.currentTime = 30;
+        bgAudio.play().catch((err) => {
+            console.warn("No se pudo reproducir la música:", err);
+        });
+    }
+
+    function startMusic() {
+        if (musicStarted) return;
+        musicStarted = true;
+        if (bgAudio.readyState >= 1) {
+            playMusicFrom30();
+        } else {
+            bgAudio.addEventListener("loadedmetadata", playMusicFrom30, { once: true });
+        }
+    }
+
+  
+    const cuteToast = document.getElementById("cuteToast");
+    let toastTimeout = null;
+
+    function showLoveToast() {
+        cuteToast.textContent = "Te amo mucho, mi amor 💗";
+        cuteToast.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            cuteToast.classList.remove("show");
+        }, 2600);
+    }
+
+    let cachedMaleVoice = null;
+    function pickMaleSpanishVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || voices.length === 0) return null;
+        const maleHints = ["jorge", "diego", "carlos", "miguel", "pablo", "male", "hombre", "man", "juan"];
+        let voice = voices.find((v) =>
+            v.lang && v.lang.toLowerCase().startsWith("es") &&
+            maleHints.some((hint) => v.name.toLowerCase().includes(hint))
+        );
+        if (!voice) {
+            voice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("es"));
+        }
+        return voice || null;
+    }
+
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.onvoiceschanged = () => {
+            cachedMaleVoice = pickMaleSpanishVoice();
+        };
+        cachedMaleVoice = pickMaleSpanishVoice();
+    }
+
+    let speaking = false;
+    function speakLove() {
+        if (!("speechSynthesis" in window) || speaking) return;
+        try {
+            speaking = true;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance("Te amo mucho, mi amor");
+            if (!cachedMaleVoice) cachedMaleVoice = pickMaleSpanishVoice();
+            if (cachedMaleVoice) utterance.voice = cachedMaleVoice;
+            utterance.lang = "es-ES";
+            utterance.rate = 0.92;
+            utterance.pitch = 0.55;
+
+            const prevVolume = bgAudio.volume;
+            bgAudio.volume = bgAudioDuckedVolume;
+
+            utterance.onend = () => {
+                speaking = false;
+                bgAudio.volume = prevVolume === bgAudioDuckedVolume ? bgAudioNormalVolume : prevVolume;
+            };
+            utterance.onerror = () => {
+                speaking = false;
+                bgAudio.volume = bgAudioNormalVolume;
+            };
+            window.speechSynthesis.speak(utterance);
+        } catch (e) {
+            speaking = false;
+            bgAudio.volume = bgAudioNormalVolume;
+            console.warn("No se pudo reproducir la voz:", e);
+        }
+    }
+
+    function triggerHeartTap() {
+        if (navigator.vibrate) {
+            navigator.vibrate([70, 40, 70]);
+        }
+        startMusic();
+        speakLove();
+        showLoveToast();
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+
+    function updatePointerNDC(clientX, clientY) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    let tapDownPos = null;
+    let tapDownTime = 0;
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+        tapDownPos = { x: e.clientX, y: e.clientY };
+        tapDownTime = Date.now();
+    });
+
+    renderer.domElement.addEventListener("pointerup", (e) => {
+        if (!tapDownPos) return;
+        const dx = e.clientX - tapDownPos.x;
+        const dy = e.clientY - tapDownPos.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const dt = Date.now() - tapDownTime;
+        tapDownPos = null;
+
+        if (dist < 12 && dt < 350) {
+            updatePointerNDC(e.clientX, e.clientY);
+            raycaster.setFromCamera(pointerNDC, camera);
+            const hits = raycaster.intersectObject(heartSprite);
+            if (hits.length > 0) {
+                triggerHeartTap();
+            } else {
+                startMusic();
+            }
+        }
+    });
+
+    const config = [
+        {
+            morph: 0.1, compress: 1.0, intensity: 1.0, rotate: 0.4, camY: 25, camDist: 85, orbit: 1.0
+        },
+        {
+            morph: 4.5, compress: 1.15, intensity: 1.4, rotate: 1.5, camY: 45, camDist: 95, orbit: 1.8
+        },
+        {
+            morph: 0.8, compress: 0.38, intensity: 3.5, rotate: 5.0, camY: 12, camDist: 55, orbit: 4.5
+        }
+    ];
+
+    let stateIdx = 0;
+    const camControl = { distance: 85 };
+    let isAutoZooming = false;
+
+    function currentAspectFactor() {
+        return isMobile ? 1.85 : 1.0;
+    }
+
+    function updateCameraFraming() {
+        const aspect = window.innerWidth / window.innerHeight;
+        camera.aspect = aspect;
+     
+        const baseFov = 40;
+        if (aspect < 1) {
+            camera.fov = Math.min(baseFov + (1 - aspect) * 26, 78);
+        } else {
+            camera.fov = baseFov;
+        }
+        camera.updateProjectionMatrix();
+    }
+
+    function transition() {
+        stateIdx = (stateIdx + 1) % config.length;
+        const s = config[stateIdx];
+      
+        camControl.distance = camera.position.distanceTo(controls.target);
+        isAutoZooming = true;
+        const tl = gsap.timeline({
+            defaults: { duration: 4.0, ease: "power2.inOut" },
+            onComplete: () => { isAutoZooming = false; }
+        });
+        tl.to(diskMaterial.uniforms.uMorph, { value: s.morph }, 0);
+        tl.to(diskMaterial.uniforms.uCompression, { value: s.compress }, 0);
+        tl.to(diskMaterial.uniforms.uIntensity, { value: s.intensity }, 0);
+        tl.to(diskMaterial.uniforms.uOrbitScale, { value: s.orbit }, 0);
+        tl.to(auraMat.uniforms.uIntensity, { value: s.intensity }, 0);
+        tl.to(controls, { autoRotateSpeed: s.rotate }, 0);
+        tl.to(camera.position, { y: s.camY }, 0);
+        tl.to(camControl, { distance: s.camDist * currentAspectFactor() }, 0);
+    }
+
+    setInterval(transition, 10000);
+
+    const clock = new THREE.Clock();
+    function animate() {
+        const time = clock.getElapsedTime();
+        diskMaterial.uniforms.uTime.value = time;
+        auraMat.uniforms.uTime.value = time;
+        instancedDisk.rotation.y += 0.0005;
+
+        const heartPulse = 1 + Math.sin(time * 1.4) * 0.08;
+        heartSprite.scale.set(6 * heartPulse, 6 * heartPulse, 1);
+
+        phraseGroup.rotation.y = time * 0.1;
+        phraseSprites.forEach((sprite) => {
+            sprite.position.y =
+                sprite.userData.baseY + Math.sin(time * 1.3 + sprite.userData.offset) * 0.6;
+        });
+
+        if (isAutoZooming) {
+            const currentDir = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
+            camera.position.x = controls.target.x + currentDir.x * camControl.distance;
+            camera.position.z = controls.target.z + currentDir.z * camControl.distance;
+        }
+        controls.update();
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', () => {
+        updateCameraFraming();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camControl.distance = config[stateIdx].camDist * currentAspectFactor();
+    });
+
+    updateCameraFraming();
+    camControl.distance = config[stateIdx].camDist * currentAspectFactor();
+    animate();
+</script>
+
+  </body>
+
+</html>
